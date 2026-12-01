@@ -772,6 +772,36 @@ ol.tline li:last-child::before { background: var(--accent); }
 .stage.holomode .st-eyebrow, .stage.holomode .st-note, .stage.holomode .st-legend { color: rgba(170,230,255,.75); }
 .stage.holomode { background: #020a0e; }
 .stage.holomode::after { display: none; }
+/* quiz look + spin controls (top right of the stage) */
+.holo-ctl { position: absolute; top: 16px; right: 16px; z-index: 4; display: flex; gap: 8px; align-items: center; }
+.holo .holo-look { background: rgba(8,30,40,.55); border-color: rgba(127,227,255,.22); box-shadow: none; }
+.holo .holo-look button { color: rgba(170,230,255,.7); }
+.holo .holo-look button:hover { color: #e8fbff; }
+.holo .holo-look.glide::before { background: rgba(127,227,255,.18); box-shadow: inset 0 0 0 1px rgba(127,227,255,.35); }
+.holo .holo-look button.on { color: #e8fbff; background: rgba(127,227,255,.18); }
+.holo .holo-look.glide.gl-has button.on { background: transparent; }
+.holo-spin { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 11px; border-radius: 12px; font: 600 12.5px/1 var(--f-body);
+  color: rgba(170,230,255,.85); background: rgba(8,30,40,.55); border: 1px solid rgba(127,227,255,.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: background .2s, color .2s, transform .15s; }
+.holo-spin svg { width: 14px; height: 14px; }
+.holo-spin:hover { color: #e8fbff; } .holo-spin:active { transform: scale(.96); }
+.holo-spin.on { color: #e8fbff; background: rgba(127,227,255,.2); border-color: rgba(127,227,255,.45); }
+/* realistic look: daylight stage, normal ink */
+.holo.real { background: var(--stage-bg); }
+.holo.real::before { display: none; }
+.holo.real .holo-look { background: var(--glass); border-color: var(--line); box-shadow: var(--shadow-sm); }
+.holo.real .holo-look button { color: var(--muted); } .holo.real .holo-look button:hover, .holo.real .holo-look button.on { color: var(--text); }
+.holo.real .holo-look.glide::before { background: var(--seg-on); box-shadow: var(--seg-on-shadow); }
+.holo.real .holo-look button.on { background: var(--seg-on); }
+.holo.real .holo-spin { color: var(--text-2); background: var(--glass); border-color: var(--line); box-shadow: var(--shadow-sm); }
+.holo.real .holo-spin.on { color: var(--accent); background: var(--tonal); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.holo.real .holo-tag { color: var(--text-2); text-shadow: none; } .holo.real .holo-hint { color: var(--faint); }
+.holo.real .holo-stamp { color: var(--ok); text-shadow: 0 2px 18px rgba(255,255,255,.9); }
+.holo.real .holo-stamp.reveal { color: #9a5b00; } .holo.real .holo-stamp.final { color: var(--accent); }
+:root.holoreal-on .stage.holomode { background: var(--stage-bg); }
+:root.holoreal-on .stage.holomode .st-name { color: var(--text); }
+:root.holoreal-on .stage.holomode .st-eyebrow, :root.holoreal-on .stage.holomode .st-note { color: var(--muted); }
+.qz-ctx-r { display: none; } :root.holoreal-on .qz-ctx-h { display: none; } :root.holoreal-on .qz-ctx-r { display: inline; }
+@media (max-width: 860px) { .holo-ctl { top: auto; bottom: 34px; right: 50%; transform: translateX(50%); } .holo-spin span { display: none; } .holo-spin { padding: 0 11px; } }
 .qz-prog { height: 4px; border-radius: 4px; background: var(--line-2); overflow: hidden; margin: 4px 0 8px; }
 .qz-prog i { display: block; height: 100%; background: linear-gradient(90deg, #3fb6e0, #8fe8ff); transition: width .4s ease; }
 .qz-meta { display: flex; justify-content: space-between; font: 600 12.5px/1 var(--f-body); letter-spacing: 0; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
@@ -781,8 +811,8 @@ ol.tline li:last-child::before { background: var(--accent); }
 .qz-form input.shake { animation: qzShake .38s ease; border-color: var(--danger); }
 @keyframes qzShake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 .qz-fb { min-height: 24px; margin: 12px 2px 4px; font-size: 14.5px; }
-.qz-fb.ok { color: var(--ok); } .qz-fb.no { color: var(--danger); } .qz-fb.reveal { color: #ffd98a; }
-.qz-hint { font: 600 16px/1.5 var(--f-body); font-variant-numeric: tabular-nums; color: #8fe8ff; min-height: 22px; margin: 2px 2px 10px; word-break: break-word; }
+.qz-fb.ok { color: var(--ok); } .qz-fb.no { color: var(--danger); } .qz-fb.reveal { color: #b26b00; }
+.qz-hint { font: 600 16px/1.5 var(--f-body); font-variant-numeric: tabular-nums; color: var(--accent); min-height: 22px; margin: 2px 2px 10px; word-break: break-word; }
 .qz-act { margin-top: 6px; }
 .bodyload.fail span { color: var(--danger); }
 @media (max-width: 860px) { .holo-hint { display: none; } .holo-hud { bottom: 10px; } }
@@ -28305,6 +28335,65 @@ var HeartView = (function () {
 
   /* ---------- hologram renderer ---------- */
   var HOLO_COL, TGT_COL, ctxMat, tgtMat, T, el, renderer, scene, cam, group, holoMat, mesh, raf = 0, t0 = 0, last = 0, spin = 0, baseY = 0, dragging = null, tilt = null, spinG = null, pivot = null, glitch = 0, fade = 1, fadeTo = 1, okFlash = 0, onSwap = null, visible = false, pending = null;
+  /* realistic look + spin pause (both remembered on this device) */
+  var pref = function (k, d) { try { var v = localStorage.getItem('mah.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var keep = function (k, v) { try { localStorage.setItem('mah.' + k, JSON.stringify(v)); } catch (e) {} };
+  var REAL = pref('holoLook', 'holo') === 'real', PAUSED = !!pref('holoPaused', false), bobA = 1, curKind = 'bone';
+  var boneMat, muscleMat, ghostMat, realLights, shadowDisc;
+  var NOISE = [
+    'float hh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
+    'float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y),',
+    '             mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }'].join('\n');
+  function realMat(opts, tissue) { // MeshStandardMaterial + object-space surface detail; normals always face the viewer (some source meshes are wound inside out)
+    var m = new T.MeshStandardMaterial(opts); m.side = T.DoubleSide; m.userData.uAxis = { value: new T.Vector3(0, 1, 0) }; m.userData.uFlash = { value: new T.Vector3() };
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uAxis = m.userData.uAxis; sh.uniforms.uFlash = m.userData.uFlash;
+      sh.vertexShader = 'varying vec3 vObjP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjP = position;');
+      var detail = tissue === 'muscle'
+        ? '{ float al = dot(vObjP, uAxis); vec3 ac = vObjP - uAxis * al; float fib = vn(vec3(ac * 900.0, al * 22.0)) * 0.6 + vn(vec3(ac * 260.0, al * 6.0)) * 0.4;' +
+          '  float fas = vn(vObjP * 55.0); diffuseColor.rgb *= 0.78 + 0.3 * fib + 0.08 * (fas - 0.5); }'
+        : '{ float m1 = vn(vObjP * 38.0), m2 = vn(vObjP * 170.0), pr = vn(vObjP * 1400.0);' +
+          '  diffuseColor.rgb *= 0.9 + 0.12 * m1 + 0.06 * (m2 - 0.5); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.86, 0.74), smoothstep(0.55, 0.85, vn(vObjP * 12.0)) * 0.45);' +
+          '  diffuseColor.rgb *= 1.0 - smoothstep(0.82, 0.95, pr) * 0.18; }';
+      sh.fragmentShader = 'varying vec3 vObjP; uniform vec3 uAxis; uniform vec3 uFlash;\n' + NOISE + '\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + detail)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(normal, vViewPosition) < 0.0) normal = -normal;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uFlash;');
+    };
+    return m;
+  }
+  function lin(hex) { return new T.Color(hex).convertSRGBToLinear(); }
+  function makeReal() {
+    boneMat = realMat({ color: lin(0xcfbf9f), roughness: 0.6, metalness: 0, transparent: true, depthWrite: true }, 'bone');
+    muscleMat = realMat({ color: lin(0x8e241f), roughness: 0.38, metalness: 0, transparent: true, depthWrite: true }, 'muscle');
+    ghostMat = realMat({ color: lin(0xd9cfbd), roughness: 0.7, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false }, 'bone');
+    realLights = new T.Group();
+    realLights.add(new T.HemisphereLight(0xf4f1ec, 0x4a4038, 0.32));
+    var key = new T.DirectionalLight(0xfff2e0, 1.65); key.position.set(1.8, 2.0, 1.6); realLights.add(key);
+    var fill = new T.DirectionalLight(0xd6e2ff, 0.32); fill.position.set(-2.4, 0.2, 1.0); realLights.add(fill);
+    var rim = new T.DirectionalLight(0xffffff, 0.9); rim.position.set(-0.6, 1.2, -2.6); realLights.add(rim);
+    scene.add(realLights);
+    var sc = document.createElement('canvas'); sc.width = sc.height = 128; var g = sc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(20,28,45,0.34)'); gr.addColorStop(0.55, 'rgba(20,28,45,0.12)'); gr.addColorStop(1, 'rgba(20,28,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    shadowDisc = new T.Mesh(new T.PlaneGeometry(0.9, 0.9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false, toneMapped: false }));
+    shadowDisc.rotation.x = -Math.PI / 2; shadowDisc.position.y = -0.62; scene.add(shadowDisc);
+  }
+  function applyLook() {
+    if (!el) return;
+    el.classList.toggle('real', REAL); document.documentElement.classList.toggle('holoreal-on', REAL);
+    el.fx.visible = !REAL; realLights.visible = REAL; shadowDisc.visible = REAL;
+    if (mesh) mesh.children.forEach(function (m) {
+      m.material = REAL ? (m.userData.role === 'ctx' ? ghostMat : curKind === 'muscle' ? muscleMat : boneMat) : (m.userData.role === 'ctx' ? ctxMat : tgtMat);
+      m.renderOrder = m.userData.role === 'ctx' ? (REAL ? 3 : 1) : 2;
+    });
+    el.querySelectorAll('[data-look]').forEach(function (b) { var on = (b.dataset.look === 'real') === REAL; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function applySpin() {
+    if (!el) return; var b = el.querySelector('#holoSpin');
+    b.innerHTML = PAUSED ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Spin</span>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg><span>Pause</span>';
+    b.setAttribute('aria-label', PAUSED ? 'Start the spin again' : 'Stop the spin'); b.classList.toggle('on', PAUSED);
+  }
   function pn(P, N, I) { // curved (PN-triangle) subdivision for round, smooth holograms
     var nv = P.length / 3, cache = new Map(), ext = [], out = new Uint32Array(I.length * 4), o = 0;
     function mid(a, b) {
@@ -28361,16 +28450,22 @@ var HeartView = (function () {
   }
   function init(stage) {
     T = window.THREE; HOLO_COL = new T.Color(0.32, 0.86, 1.0); TGT_COL = new T.Color(1.0, 0.6, 0.16); el = document.createElement('div'); el.className = 'holo'; el.hidden = true;
-    el.innerHTML = '<canvas></canvas><div class="holo-hud"><span class="holo-tag" id="holoTag"></span><span class="holo-hint">Drag any way to turn it · double-tap to reset</span></div><div class="holo-stamp" id="holoStamp"></div>';
+    el.innerHTML = '<canvas></canvas><div class="holo-hud"><span class="holo-tag" id="holoTag"></span><span class="holo-hint">Drag any way to turn it · double-tap to reset</span></div><div class="holo-stamp" id="holoStamp"></div>' +
+      '<div class="holo-ctl"><div class="seg holo-look" role="group" aria-label="Look"><button data-look="holo">Hologram</button><button data-look="real">Realistic</button></div>' +
+      '<button class="holo-spin" id="holoSpin"></button></div>';
     stage.appendChild(el);
+    el.querySelectorAll('[data-look]').forEach(function (b) { b.addEventListener('click', function () { REAL = b.dataset.look === 'real'; keep('holoLook', REAL ? 'real' : 'holo'); applyLook(); }); });
+    el.querySelector('#holoSpin').addEventListener('click', function () { PAUSED = !PAUSED; keep('holoPaused', PAUSED); applySpin(); });
     var cv = el.querySelector('canvas');
     renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; // only the realistic materials use these; the hologram shaders write colour directly
     scene = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, 0.01, 20); cam.position.set(0, 0.32, 2.7); cam.lookAt(0, -0.04, 0);
     var mk = function (col, boost) { return new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
       uniforms: { uTime: { value: 0 }, uGlitch: { value: 0 }, uFade: { value: 1 }, uOk: { value: 0 }, uBoost: { value: boost }, uPulse: { value: 0 }, uCol: { value: col.clone() } } }); };
     holoMat = mk(HOLO_COL, 1); ctxMat = mk(new T.Color(0.2, 0.62, 0.95), 0.4); ctxMat.userData.n = 0; tgtMat = mk(HOLO_COL, 1);
     // group (bob) > pivot (free trackball tilt, any axis) > spinG (the slow sitting spin around its own vertical) > mesh
     group = new T.Group(); pivot = new T.Group(); spinG = new T.Group(); group.add(pivot); pivot.add(spinG); scene.add(group); scene.add(el.fx = makeFx());
+    makeReal(); applyLook(); applySpin();
     tilt = pivot.quaternion; pivot.position.y = 0;
     var qx = new T.Quaternion(), qy = new T.Quaternion(), AX = new T.Vector3(1, 0, 0), AY = new T.Vector3(0, 1, 0), lastTap = 0;
     cv.addEventListener('pointerdown', function (e) {
@@ -28399,8 +28494,9 @@ var HeartView = (function () {
   }
   function build(spec) { // spec: { target: [geo...], ctx: [geo...] }: the target glows amber inside a dim cyan context (whole hand, skull, foot...)
     var out = new T.Group(), bb = new T.Box3(), parts = [];
-    if (spec.ctx && spec.ctx.length) { var cg = merge(spec.ctx), cm = new T.Mesh(cg, ctxMat); cm.renderOrder = 1; parts.push(cm); bb.union(cg.boundingBox); ctxMat.uniforms.uBoost.value = spec.ctx.length < 4 ? 0.62 : 0.42; }
-    var tg = merge(spec.target), tm = new T.Mesh(tg, tgtMat || holoMat); tm.renderOrder = 2; parts.push(tm); bb.union(tg.boundingBox);
+    if (spec.ctx && spec.ctx.length) { var cg = merge(spec.ctx), cm = new T.Mesh(cg, ctxMat); cm.renderOrder = 1; cm.userData.role = 'ctx'; parts.push(cm); bb.union(cg.boundingBox); ctxMat.uniforms.uBoost.value = spec.ctx.length < 4 ? 0.62 : 0.42; }
+    var tg = merge(spec.target), tm = new T.Mesh(tg, tgtMat || holoMat); tm.renderOrder = 2; tm.userData.role = 'tgt'; parts.push(tm); bb.union(tg.boundingBox);
+    var ts = new T.Vector3(); tg.boundingBox.getSize(ts); muscleMat.userData.uAxis.value.set(ts.x >= ts.y && ts.x >= ts.z ? 1 : 0, ts.y > ts.x && ts.y >= ts.z ? 1 : 0, ts.z > ts.x && ts.z > ts.y ? 1 : 0); // fibres run along the muscle's long axis
     var c = new T.Vector3(), sz = new T.Vector3(); bb.getCenter(c); bb.getSize(sz);
     var s = Math.min(0.95 / sz.y, 0.92 / Math.max(sz.x, sz.z, 1e-4)); // fit the height, or the turning width for flat things (a foot)
     parts.forEach(function (m) { m.geometry.translate(-c.x, -c.y, -c.z); out.add(m); });
@@ -28409,11 +28505,17 @@ var HeartView = (function () {
   function loop(now) {
     raf = requestAnimationFrame(loop); if (!visible) return;
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; var t = (now - t0) / 1000;
-    if (!dragging) spin += dt * 0.55;
+    if (!dragging && !PAUSED) spin += dt * 0.55;
+    bobA += ((PAUSED ? 0 : 1) - bobA) * Math.min(1, dt * 4);
     fade += (fadeTo - fade) * Math.min(1, dt * 7);
     if (fadeTo === 0 && fade < 0.04 && pending) { var p = pending; pending = null; swap(p); fadeTo = 1; }
     glitch = Math.max(0, glitch - dt * 2.2); okFlash = Math.max(0, okFlash - dt * 1.4);
-    spinG.rotation.y = spin; group.position.y = baseY + Math.sin(t * 1.3) * 0.015;
+    spinG.rotation.y = spin; group.position.y = baseY + Math.sin(t * 1.3) * 0.015 * bobA;
+    if (REAL) {
+      var fl = new T.Vector3(0.55 * glitch, 0.05 * glitch + 0.32 * okFlash, 0.04 * glitch + 0.12 * okFlash);
+      boneMat.userData.uFlash.value.copy(fl); muscleMat.userData.uFlash.value.copy(fl);
+      boneMat.opacity = muscleMat.opacity = Math.min(1, fade * 1.15); ghostMat.opacity = 0.26 * fade;
+    }
     [ctxMat, tgtMat].forEach(function (mt) { var u = mt.uniforms; u.uTime.value = t; u.uGlitch.value = glitch; u.uFade.value = fade * (0.85 + 0.15 * Math.sin(t * 9.0) * Math.sin(t * 3.3)); u.uOk.value = okFlash; u.uPulse.value = 0.5 + 0.5 * Math.sin(t * 3.2); });
     el.fx.userData.beam.material.uniforms.uTime.value = t; el.fx.userData.motes.rotation.y = -t * 0.15;
     var mp = el.fx.userData.motes.geometry.attributes.position; for (var i = 1; i < mp.array.length; i += 3) { mp.array[i] += dt * 0.08; if (mp.array[i] > 0.65) mp.array[i] = -0.6; } mp.needsUpdate = true;
@@ -28421,17 +28523,18 @@ var HeartView = (function () {
   }
   function swap(geos) {
     if (mesh) { spinG.remove(mesh); mesh.children.forEach(function (m) { m.geometry.dispose(); }); mesh = null; }
-    var spec = Array.isArray(geos) ? { target: geos } : geos;
-    if (spec && spec.target && spec.target.length) { mesh = build(spec); baseY = mesh.position.y; mesh.position.y = 0; spinG.add(mesh); } // turn about its own centre
+    var spec = Array.isArray(geos) ? { target: geos } : geos; curKind = (spec && spec.kind) || 'bone';
+    if (spec && spec.target && spec.target.length) { mesh = build(spec); baseY = mesh.position.y; mesh.position.y = 0; spinG.add(mesh); applyLook(); } // turn about its own centre
     if (pivot) pivot.quaternion.identity();
     tgtMat.uniforms.uCol.value.copy(mesh && mesh.userData.hasCtx ? TGT_COL : HOLO_COL); tgtMat.uniforms.uBoost.value = mesh && mesh.userData.hasCtx ? 1.35 : 1;
-    spin = 0.6 - Math.random() * 1.2;
+    if (!PAUSED) spin = 0.6 - Math.random() * 1.2; else spin = 0.35;   // paused: show it from a steady three-quarter view
   }
   window.Holo = {
     mount: function (stage) { if (!el) init(stage); },
     show: function () { if (!el) return; el.hidden = false; visible = true; size(); if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(loop); } },
     hide: function () { if (!el) return; el.hidden = true; visible = false; },
     visible: function () { return visible; },
+    isReal: function () { return REAL; },
     set: function (geos, tag, instant) { // cross-fade to a new structure
       if (!el) return; el.querySelector('#holoTag').textContent = tag || '';
       if (instant || !mesh) { swap(geos); fade = 0; fadeTo = 1; } else { pending = geos; fadeTo = 0; }
@@ -29355,14 +29458,14 @@ var HeartView = (function () {
     return out;
   }
   function qzHasCtx(item, sec) { return sec.kind === 'muscle' || QZ_GROUPS.some(function (gr) { return gr[0].test(String(item[0][0]).replace(/\.(l|r)$/, '')); }); }
-  function qzSpec(item, sec) { return { target: qzGeo(item, sec.kind), ctx: qzCtx(item, sec) }; }
+  function qzSpec(item, sec) { return { target: qzGeo(item, sec.kind), ctx: qzCtx(item, sec), kind: sec.kind }; }
   function qzShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pQuiz() {
     holoOn(true);
     if (S.qz) { cardQuiz(); return; }
     var ready = !!(Atlas3D.geometryOf && Atlas3D.geometryOf('bone', 'Femur.l'));
     if (ready) Holo.set(qzGeo(HQB.lower.items[0], 'bone'), 'Pick a section', true); // idle hologram: a femur
-    setTitle('Hologram quiz', 'Name the hologram', [], 'A structure turns in the beam. Type its name, spelled correctly, to move on.');
+    setTitle('Hologram quiz', 'Name the structure', [], 'A structure turns on the stage. Type its name, spelled correctly, to move on.');
     var best = store.get('quizBest', {});
     function secRow(sec) {
       var b = best[sec.id], n = sec.items.length;
@@ -29388,12 +29491,12 @@ var HeartView = (function () {
     var q = S.qz, sec = HQB[q.sec], kind = sec.kind === 'bone' ? 'bone' : 'muscle';
     if (q.done) { quizResults(); return; }
     var it = qzItem();
-    setTitle('Hologram quiz · ' + sec.name, 'Name this ' + kind, [], (q.i + 1) + ' of ' + q.order.length + ' · drag the hologram to turn it');
+    setTitle('Hologram quiz · ' + sec.name, 'Name this ' + kind, [], (q.i + 1) + ' of ' + q.order.length + ' · drag it to turn it');
     if (fresh) Holo.set(qzSpec(it, sec), sec.name.toUpperCase() + ' · ' + (q.i + 1) + '/' + q.order.length);
     var pct = Math.round(q.i / q.order.length * 100);
     panelIn.innerHTML = '<div class="card qz">' +
       '<button class="back" id="qzBack">' + ICON.back + 'All sections</button>' +
-      '<header class="card-h"><div class="eyebrow">' + esc(sec.kind === 'bone' ? 'Bones' : 'Muscles') + ' · ' + esc(sec.name) + '</div><h2 class="title-m">Name this ' + kind + '</h2><div class="latin">' + (qzHasCtx(it, sec) ? 'Name the one glowing <span class="qz-amber">amber</span>. The blue around it is for context.' : '') + '</div></header>' +
+      '<header class="card-h"><div class="eyebrow">' + esc(sec.kind === 'bone' ? 'Bones' : 'Muscles') + ' · ' + esc(sec.name) + '</div><h2 class="title-m">Name this ' + kind + '</h2><div class="latin">' + (qzHasCtx(it, sec) ? '<span class="qz-ctx-h">Name the one glowing <span class="qz-amber">amber</span>. The blue around it is for context.</span><span class="qz-ctx-r">Name the solid one. The see-through bones around it are there for context.</span>' : '') + '</div></header>' +
       '<div class="qz-prog"><i style="width:' + pct + '%"></i></div><div class="qz-meta"><span>' + (q.i + 1) + ' / ' + q.order.length + '</span><span>' + q.score + ' correct</span></div>' +
       '<div class="qz-form" id="qzForm"><input id="qzIn" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="Type the ' + kind + '’s name…" aria-label="Your answer">' +
       '<button class="btn pri" type="button" id="qzCheck">Check</button></div>' +
