@@ -22717,10 +22717,7 @@ var FRACTURE_GEO = {"colles":{"parts":[{"bone":"Radius.l","P":[0.2867,0.9441,0.0
     for (var f2 = 0; f2 < 5; f2++) { var ft = new T.Mesh(new T.BoxGeometry(0.3, 0.02, 0.03), steel); ft.position.set(Math.sin(f2 * 1.256) * 0.15, 0.03, Math.cos(f2 * 1.256) * 0.15); ft.rotation.y = f2 * 1.256 + Math.PI / 2; iv.add(ft); }
     var bag = new T.Mesh(new T.BoxGeometry(0.14, 0.24, 0.05), std({ color: '#cfe8ef', transparent: true, opacity: 0.55, roughness: 0.2, emissive: new T.Color('#2b5560'), emissiveIntensity: 0.4 })); bag.position.set(0.09, 1.82, 0); iv.add(bag);
     place(iv, -1.0, 4.3, 0.25);
-    // wall-mounted radiograph display on the back wall
-    var disp = new T.Group(), frame = new T.Mesh(new T.BoxGeometry(2.3, 1.32, 0.06), black); frame.position.y = 1.75; disp.add(frame);
-    var dsc = new T.Mesh(new T.PlaneGeometry(2.2, 1.24), std({ color: '#000', emissiveMap: xrayMap(T), emissive: new T.Color('#ffffff'), emissiveIntensity: 0.85 })); dsc.position.set(0, 1.75, 0.032); disp.add(dsc);
-    disp.position.set(0, FY, -R * Math.cos(Math.PI / 8) + 0.05); room.add(disp); items.push(disp);
+    // (the wall-mounted X-ray screen on the back wall was removed in v20)
 
     // lights for the room materials only (the anatomy shaders ignore scene lights)
     room.add(new T.HemisphereLight('#b4c6d6', '#14181c', 1.0));
